@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hilana</title>
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Hilana">
+<meta property="og:image" content="https://dgmstudio41003.com/img/og-hilana.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/img/hilana.png">
+<!-- Un diseño mandado desde la app (WaKoSeVi/Costura#586, 17-12-2026). El diseño va detrás de la
+     almohadilla, que es la parte de la dirección que el navegador NO manda al servidor: aquí sólo se
+     pasa a la app con hilana://. No se lee, no se guarda y no se manda a ningún sitio.
+     El botón se pulsa a mano a propósito: abrir una app sola, sin un toque, lo bloquean los
+     navegadores, y a quien no tiene Hilana le saldría un error.
+     Sin fuentes ni scripts de fuera, como el resto de la web. -->
+<style>
+  :root {
+    --bg: #FBF5EA; --ink: #3D3328; --soft: #6E6253; --line: #C9BA9C; --btn: #1F1D1A; --btn-ink: #FFFFFF;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #26211A; --ink: #F2E9DA; --soft: #C2B6A2; --line: #6B604F; --btn: #F2E9DA; --btn-ink: #1F1D1A; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); font: 17px/1.55 var(--sans);
+         display: grid; place-items: center; padding: 32px 16px; }
+  main { width: 100%; max-width: 420px; text-align: center; }
+  img { width: 96px; height: 96px; border-radius: 22px; }
+  h1 { font: 500 34px/1.15 var(--serif); margin: 18px 0 10px; text-wrap: balance; }
+  p { color: var(--soft); margin: 0 0 24px; }
+  .open { display: block; padding: 17px 18px; border-radius: 14px; background: var(--btn); color: var(--btn-ink);
+          text-decoration: none; font-weight: 600; }
+  .help { margin: 32px 0 12px; font-size: 15px; }
+  .stores { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .stores a { padding: 13px 10px; border-radius: 14px; border: 1px solid var(--line); color: var(--ink);
+              text-decoration: none; font-weight: 600; }
+  a:focus-visible { outline: 3px solid var(--soft); outline-offset: 3px; }
+  footer { margin-top: 36px; font-size: 13px; color: var(--soft); }
+  footer a { color: inherit; }
+  [hidden] { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <img src="/img/hilana.png" alt="">
+  <h1 id="t"></h1>
+  <p id="b"></p>
+  <a class="open" id="abrir" hidden></a>
+  <p class="help" id="h"></p>
+  <div class="stores">
+    <a href="https://play.google.com/store/apps/details?id=com.dgmstudio41003.knit">Google Play</a>
+    <a href="https://apps.apple.com/app/id6824662429">App Store</a>
+  </div>
+  <footer><a href="/">DGMStudio41003</a> · <a href="/hilana/privacidad" id="p"></a></footer>
+</main>
+<script>
+  // título, texto, botón, ayuda, enlace cortado, privacidad
+  const T = {
+    es: ["Un diseño de punto para ti", "Está hecho con Hilana. Ábrelo en la app y te lo calcula con tus medidas.", "Abrir en Hilana", "¿No se abre? Instala Hilana o actualízala, y vuelve a tocar el enlace que te mandaron.", "Este enlace está incompleto. Pide que te lo manden otra vez.", "Privacidad"],
+    en: ["A knitting design for you", "It was made with Hilana. Open it in the app and it is worked out for your measurements.", "Open in Hilana", "Doesn’t it open? Install or update Hilana, then tap the link you were sent again.", "This link is incomplete. Ask for it to be sent again.", "Privacy"],
+    fr: ["Un modèle de tricot pour vous", "Il a été fait avec Hilana. Ouvrez-le dans l’app et il se calcule à vos mesures.", "Ouvrir dans Hilana", "Il ne s’ouvre pas ? Installez Hilana ou mettez-la à jour, puis touchez à nouveau le lien reçu.", "Ce lien est incomplet. Demandez qu’on vous le renvoie.", "Confidentialité"],
+    de: ["Ein Strickdesign für dich", "Es wurde mit Hilana gemacht. Öffne es in der App, und es wird für deine Maße berechnet.", "In Hilana öffnen", "Öffnet es sich nicht? Installiere oder aktualisiere Hilana und tippe dann noch einmal auf den Link.", "Dieser Link ist unvollständig. Lass ihn dir noch einmal schicken.", "Datenschutz"],
+    it: ["Un modello a maglia per te", "È fatto con Hilana. Aprilo nell’app e lo calcola con le tue misure.", "Apri in Hilana", "Non si apre? Installa o aggiorna Hilana e tocca di nuovo il link che ti hanno mandato.", "Questo link è incompleto. Fattelo mandare di nuovo.", "Privacy"],
+    pt: ["Um modelo de tricô para si", "Foi feito com a Hilana. Abra-o na app e ela calcula-o com as suas medidas.", "Abrir na Hilana", "Não abre? Instale ou atualize a Hilana e toque outra vez na ligação que lhe enviaram.", "Esta ligação está incompleta. Peça que lha enviem de novo.", "Privacidade"],
+    nl: ["Een breiontwerp voor jou", "Het is gemaakt met Hilana. Open het in de app en het wordt berekend voor jouw maten.", "Openen in Hilana", "Gaat het niet open? Installeer of update Hilana en tik daarna opnieuw op de link.", "Deze link is niet compleet. Vraag of ze hem opnieuw sturen.", "Privacy"],
+    da: ["Et strikkedesign til dig", "Det er lavet med Hilana. Åbn det i appen, så bliver det beregnet efter dine mål.", "Åbn i Hilana", "Åbner det ikke? Installer eller opdater Hilana, og tryk på linket igen.", "Linket er ikke komplet. Bed om at få det sendt igen.", "Privatliv"],
+    nb: ["Et strikkedesign til deg", "Det er laget med Hilana. Åpne det i appen, så blir det beregnet etter dine mål.", "Åpne i Hilana", "Åpnes det ikke? Installer eller oppdater Hilana, og trykk på lenken igjen.", "Lenken er ikke fullstendig. Be om å få den tilsendt på nytt.", "Personvern"],
+    sv: ["En stickdesign till dig", "Den är gjord med Hilana. Öppna den i appen så räknas den ut efter dina mått.", "Öppna i Hilana", "Öppnas den inte? Installera eller uppdatera Hilana och tryck på länken igen.", "Länken är ofullständig. Be att få den skickad igen.", "Integritet"],
+    pl: ["Projekt na drutach dla ciebie", "Powstał w Hilanie. Otwórz go w aplikacji, a przeliczy się na twoje wymiary.", "Otwórz w Hilanie", "Nie otwiera się? Zainstaluj lub zaktualizuj Hilanę i jeszcze raz dotknij otrzymanego linku.", "Ten link jest niepełny. Poproś o wysłanie go jeszcze raz.", "Prywatność"],
+    el: ["Ένα σχέδιο πλεξίματος για σένα", "Φτιάχτηκε με το Hilana. Άνοιξέ το στην εφαρμογή και υπολογίζεται με τα μέτρα σου.", "Άνοιγμα στο Hilana", "Δεν ανοίγει; Εγκατάστησε ή ενημέρωσε το Hilana και πάτησε ξανά τον σύνδεσμο.", "Ο σύνδεσμος δεν είναι πλήρης. Ζήτησε να σου τον ξαναστείλουν.", "Απόρρητο"],
+    ja: ["編み物のデザインが届きました", "Hilanaで作ったデザインです。アプリで開くと、あなたのサイズで編み図を作れます。", "Hilanaで開く", "開かないときは、Hilanaをインストールするか最新版に更新してから、届いたリンクをもう一度タップしてください。", "このリンクは途中で切れています。もう一度送ってもらってください。", "プライバシー"],
+    zh: ["送给你的编织设计", "这是用 Hilana 做的。在应用里打开，就会按你的尺寸计算。", "在 Hilana 中打开", "打不开？请安装或更新 Hilana，然后再点一次收到的链接。", "这个链接不完整。请对方再发一次。", "隐私"]
+  };
+  const idioma = navigator.languages.map(l => l.toLowerCase().slice(0, 2)).map(l => l === "no" || l === "nn" ? "nb" : l).find(l => T[l]) || "en";
+  const [titulo, texto, boton, ayuda, cortado, privacidad] = T[idioma];
+  const $ = id => document.getElementById(id);
+  document.documentElement.lang = idioma === "zh" ? "zh-Hans" : idioma;
+  $("t").textContent = titulo;
+  $("h").textContent = ayuda;
+  $("p").textContent = privacidad;
+  if (idioma !== "es") $("p").href = "/hilana/" + idioma + "/privacidad";
+  // Sólo lo que escribe la app: letras, cifras, guion y guion bajo.
+  const datos = location.hash.slice(1);
+  if (/^[\w-]{40,40000}$/.test(datos)) {
+    $("b").textContent = texto;
+    $("abrir").textContent = boton;
+    $("abrir").href = "hilana://d#" + datos;
+    $("abrir").hidden = false;
+  } else {
+    $("b").textContent = cortado;
+  }
+</script>
+<script src="/hilana/origen.js"></script>
+</body>
+</html>
