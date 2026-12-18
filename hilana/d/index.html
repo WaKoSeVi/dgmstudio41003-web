@@ -20,7 +20,7 @@
      Sin fuentes ni scripts de fuera, como el resto de la web.
      18-12-2026: WhatsApp en el iPhone sólo convierte en enlace las direcciones cortas (237 letras sí,
      337 no) y deja el diseño fuera: se abría esta página sin nada detrás de la almohadilla. Desde
-     entonces la app manda un enlace corto (`letra=valor`), y para el que aun así llegue cortado —un
+     entonces la app manda un enlace corto (sólo lo que cambia), y para el que aun así llegue cortado —un
      diseño con dibujo propio— hay una caja donde pegar el mensaje entero. Lo pegado tampoco sale de
      aquí: sólo se busca el enlace dentro. -->
 <style>
@@ -95,7 +95,7 @@
   $("p").textContent = privacidad;
   if (idioma !== "es") $("p").href = "/hilana/" + idioma + "/privacidad";
   // Sólo lo que escribe la app: letras, cifras, guion, guion bajo y, en el enlace corto, punto, = y &.
-  const LETRAS = "[\\w.=&-]{4,40000}";
+  const LETRAS = "[\\w.=&-]{3,40000}";
   function pinta(datos) {
     const vale = new RegExp("^" + LETRAS + "$").test(datos);
     $("b").textContent = vale ? texto : cortado;
