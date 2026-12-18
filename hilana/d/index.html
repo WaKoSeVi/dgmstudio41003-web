@@ -17,7 +17,12 @@
      pasa a la app con hilana://. No se lee, no se guarda y no se manda a ningún sitio.
      El botón se pulsa a mano a propósito: abrir una app sola, sin un toque, lo bloquean los
      navegadores, y a quien no tiene Hilana le saldría un error.
-     Sin fuentes ni scripts de fuera, como el resto de la web. -->
+     Sin fuentes ni scripts de fuera, como el resto de la web.
+     18-12-2026: WhatsApp en el iPhone sólo convierte en enlace las direcciones cortas (237 letras sí,
+     337 no) y deja el diseño fuera: se abría esta página sin nada detrás de la almohadilla. Desde
+     entonces la app manda un enlace corto (sólo lo que cambia), y para el que aun así llegue cortado —un
+     diseño con dibujo propio— hay una caja donde pegar el mensaje entero. Lo pegado tampoco sale de
+     aquí: sólo se busca el enlace dentro. -->
 <style>
   :root {
     --bg: #FBF5EA; --ink: #3D3328; --soft: #6E6253; --line: #C9BA9C; --btn: #1F1D1A; --btn-ink: #FFFFFF;
@@ -43,6 +48,9 @@
   a:focus-visible { outline: 3px solid var(--soft); outline-offset: 3px; }
   footer { margin-top: 36px; font-size: 13px; color: var(--soft); }
   footer a { color: inherit; }
+  textarea { width: 100%; min-height: 96px; margin: 0 0 8px; padding: 12px; border-radius: 14px; border: 1px solid var(--line);
+             background: transparent; color: var(--ink); font: inherit; }
+  textarea:focus-visible { outline: 3px solid var(--soft); outline-offset: 3px; }
   [hidden] { display: none; }
 </style>
 </head>
@@ -51,6 +59,7 @@
   <img src="/img/hilana.png" alt="">
   <h1 id="t"></h1>
   <p id="b"></p>
+  <textarea id="pegar" aria-labelledby="b" autocapitalize="off" autocomplete="off" spellcheck="false" hidden></textarea>
   <a class="open" id="abrir" hidden></a>
   <p class="help" id="h"></p>
   <div class="stores">
@@ -62,20 +71,20 @@
 <script>
   // título, texto, botón, ayuda, enlace cortado, privacidad
   const T = {
-    es: ["Un diseño de punto para ti", "Está hecho con Hilana. Ábrelo en la app y te lo calcula con tus medidas.", "Abrir en Hilana", "¿No se abre? Instala Hilana o actualízala, y vuelve a tocar el enlace que te mandaron.", "Este enlace está incompleto. Pide que te lo manden otra vez.", "Privacidad"],
-    en: ["A knitting design for you", "It was made with Hilana. Open it in the app and it is worked out for your measurements.", "Open in Hilana", "Doesn’t it open? Install or update Hilana, then tap the link you were sent again.", "This link is incomplete. Ask for it to be sent again.", "Privacy"],
-    fr: ["Un modèle de tricot pour vous", "Il a été fait avec Hilana. Ouvrez-le dans l’app et il se calcule à vos mesures.", "Ouvrir dans Hilana", "Il ne s’ouvre pas ? Installez Hilana ou mettez-la à jour, puis touchez à nouveau le lien reçu.", "Ce lien est incomplet. Demandez qu’on vous le renvoie.", "Confidentialité"],
-    de: ["Ein Strickdesign für dich", "Es wurde mit Hilana gemacht. Öffne es in der App, und es wird für deine Maße berechnet.", "In Hilana öffnen", "Öffnet es sich nicht? Installiere oder aktualisiere Hilana und tippe dann noch einmal auf den Link.", "Dieser Link ist unvollständig. Lass ihn dir noch einmal schicken.", "Datenschutz"],
-    it: ["Un modello a maglia per te", "È fatto con Hilana. Aprilo nell’app e lo calcola con le tue misure.", "Apri in Hilana", "Non si apre? Installa o aggiorna Hilana e tocca di nuovo il link che ti hanno mandato.", "Questo link è incompleto. Fattelo mandare di nuovo.", "Privacy"],
-    pt: ["Um modelo de tricô para si", "Foi feito com a Hilana. Abra-o na app e ela calcula-o com as suas medidas.", "Abrir na Hilana", "Não abre? Instale ou atualize a Hilana e toque outra vez na ligação que lhe enviaram.", "Esta ligação está incompleta. Peça que lha enviem de novo.", "Privacidade"],
-    nl: ["Een breiontwerp voor jou", "Het is gemaakt met Hilana. Open het in de app en het wordt berekend voor jouw maten.", "Openen in Hilana", "Gaat het niet open? Installeer of update Hilana en tik daarna opnieuw op de link.", "Deze link is niet compleet. Vraag of ze hem opnieuw sturen.", "Privacy"],
-    da: ["Et strikkedesign til dig", "Det er lavet med Hilana. Åbn det i appen, så bliver det beregnet efter dine mål.", "Åbn i Hilana", "Åbner det ikke? Installer eller opdater Hilana, og tryk på linket igen.", "Linket er ikke komplet. Bed om at få det sendt igen.", "Privatliv"],
-    nb: ["Et strikkedesign til deg", "Det er laget med Hilana. Åpne det i appen, så blir det beregnet etter dine mål.", "Åpne i Hilana", "Åpnes det ikke? Installer eller oppdater Hilana, og trykk på lenken igjen.", "Lenken er ikke fullstendig. Be om å få den tilsendt på nytt.", "Personvern"],
-    sv: ["En stickdesign till dig", "Den är gjord med Hilana. Öppna den i appen så räknas den ut efter dina mått.", "Öppna i Hilana", "Öppnas den inte? Installera eller uppdatera Hilana och tryck på länken igen.", "Länken är ofullständig. Be att få den skickad igen.", "Integritet"],
-    pl: ["Projekt na drutach dla ciebie", "Powstał w Hilanie. Otwórz go w aplikacji, a przeliczy się na twoje wymiary.", "Otwórz w Hilanie", "Nie otwiera się? Zainstaluj lub zaktualizuj Hilanę i jeszcze raz dotknij otrzymanego linku.", "Ten link jest niepełny. Poproś o wysłanie go jeszcze raz.", "Prywatność"],
-    el: ["Ένα σχέδιο πλεξίματος για σένα", "Φτιάχτηκε με το Hilana. Άνοιξέ το στην εφαρμογή και υπολογίζεται με τα μέτρα σου.", "Άνοιγμα στο Hilana", "Δεν ανοίγει; Εγκατάστησε ή ενημέρωσε το Hilana και πάτησε ξανά τον σύνδεσμο.", "Ο σύνδεσμος δεν είναι πλήρης. Ζήτησε να σου τον ξαναστείλουν.", "Απόρρητο"],
-    ja: ["編み物のデザインが届きました", "Hilanaで作ったデザインです。アプリで開くと、あなたのサイズで編み図を作れます。", "Hilanaで開く", "開かないときは、Hilanaをインストールするか最新版に更新してから、届いたリンクをもう一度タップしてください。", "このリンクは途中で切れています。もう一度送ってもらってください。", "プライバシー"],
-    zh: ["送给你的编织设计", "这是用 Hilana 做的。在应用里打开，就会按你的尺寸计算。", "在 Hilana 中打开", "打不开？请安装或更新 Hilana，然后再点一次收到的链接。", "这个链接不完整。请对方再发一次。", "隐私"]
+    es: ["Un diseño de punto para ti", "Está hecho con Hilana. Ábrelo en la app y te lo calcula con tus medidas.", "Abrir en Hilana", "¿No se abre? Instala Hilana o actualízala, y vuelve a tocar el enlace que te mandaron.", "El enlace ha llegado cortado. Mantén pulsado el mensaje que te mandaron, cópialo y pégalo aquí.", "Privacidad"],
+    en: ["A knitting design for you", "It was made with Hilana. Open it in the app and it is worked out for your measurements.", "Open in Hilana", "Doesn’t it open? Install or update Hilana, then tap the link you were sent again.", "The link arrived cut short. Press and hold the message you were sent, copy it and paste it here.", "Privacy"],
+    fr: ["Un modèle de tricot pour vous", "Il a été fait avec Hilana. Ouvrez-le dans l’app et il se calcule à vos mesures.", "Ouvrir dans Hilana", "Il ne s’ouvre pas ? Installez Hilana ou mettez-la à jour, puis touchez à nouveau le lien reçu.", "Le lien est arrivé coupé. Appuyez longuement sur le message reçu, copiez-le et collez-le ici.", "Confidentialité"],
+    de: ["Ein Strickdesign für dich", "Es wurde mit Hilana gemacht. Öffne es in der App, und es wird für deine Maße berechnet.", "In Hilana öffnen", "Öffnet es sich nicht? Installiere oder aktualisiere Hilana und tippe dann noch einmal auf den Link.", "Der Link ist abgeschnitten angekommen. Halte die Nachricht gedrückt, kopiere sie und füge sie hier ein.", "Datenschutz"],
+    it: ["Un modello a maglia per te", "È fatto con Hilana. Aprilo nell’app e lo calcola con le tue misure.", "Apri in Hilana", "Non si apre? Installa o aggiorna Hilana e tocca di nuovo il link che ti hanno mandato.", "Il link è arrivato tagliato. Tieni premuto il messaggio ricevuto, copialo e incollalo qui.", "Privacy"],
+    pt: ["Um modelo de tricô para si", "Foi feito com a Hilana. Abra-o na app e ela calcula-o com as suas medidas.", "Abrir na Hilana", "Não abre? Instale ou atualize a Hilana e toque outra vez na ligação que lhe enviaram.", "A ligação chegou cortada. Mantenha premida a mensagem que recebeu, copie-a e cole-a aqui.", "Privacidade"],
+    nl: ["Een breiontwerp voor jou", "Het is gemaakt met Hilana. Open het in de app en het wordt berekend voor jouw maten.", "Openen in Hilana", "Gaat het niet open? Installeer of update Hilana en tik daarna opnieuw op de link.", "De link is afgekapt aangekomen. Houd het bericht ingedrukt, kopieer het en plak het hier.", "Privacy"],
+    da: ["Et strikkedesign til dig", "Det er lavet med Hilana. Åbn det i appen, så bliver det beregnet efter dine mål.", "Åbn i Hilana", "Åbner det ikke? Installer eller opdater Hilana, og tryk på linket igen.", "Linket kom frem afkortet. Hold fingeren på beskeden, kopiér den, og sæt den ind her.", "Privatliv"],
+    nb: ["Et strikkedesign til deg", "Det er laget med Hilana. Åpne det i appen, så blir det beregnet etter dine mål.", "Åpne i Hilana", "Åpnes det ikke? Installer eller oppdater Hilana, og trykk på lenken igjen.", "Lenken kom fram avkortet. Hold fingeren på meldingen, kopier den og lim den inn her.", "Personvern"],
+    sv: ["En stickdesign till dig", "Den är gjord med Hilana. Öppna den i appen så räknas den ut efter dina mått.", "Öppna i Hilana", "Öppnas den inte? Installera eller uppdatera Hilana och tryck på länken igen.", "Länken kom fram avklippt. Håll fingret på meddelandet, kopiera det och klistra in det här.", "Integritet"],
+    pl: ["Projekt na drutach dla ciebie", "Powstał w Hilanie. Otwórz go w aplikacji, a przeliczy się na twoje wymiary.", "Otwórz w Hilanie", "Nie otwiera się? Zainstaluj lub zaktualizuj Hilanę i jeszcze raz dotknij otrzymanego linku.", "Link dotarł ucięty. Przytrzymaj otrzymaną wiadomość, skopiuj ją i wklej tutaj.", "Prywatność"],
+    el: ["Ένα σχέδιο πλεξίματος για σένα", "Φτιάχτηκε με το Hilana. Άνοιξέ το στην εφαρμογή και υπολογίζεται με τα μέτρα σου.", "Άνοιγμα στο Hilana", "Δεν ανοίγει; Εγκατάστησε ή ενημέρωσε το Hilana και πάτησε ξανά τον σύνδεσμο.", "Ο σύνδεσμος έφτασε κομμένος. Πάτησε παρατεταμένα το μήνυμα που έλαβες, αντίγραψέ το και επικόλλησέ το εδώ.", "Απόρρητο"],
+    ja: ["編み物のデザインが届きました", "Hilanaで作ったデザインです。アプリで開くと、あなたのサイズで編み図を作れます。", "Hilanaで開く", "開かないときは、Hilanaをインストールするか最新版に更新してから、届いたリンクをもう一度タップしてください。", "リンクが途中で切れて届きました。届いたメッセージを長押ししてコピーし、ここに貼り付けてください。", "プライバシー"],
+    zh: ["送给你的编织设计", "这是用 Hilana 做的。在应用里打开，就会按你的尺寸计算。", "在 Hilana 中打开", "打不开？请安装或更新 Hilana，然后再点一次收到的链接。", "链接没有完整送达。请长按收到的消息，复制后粘贴到这里。", "隐私"]
   };
   const idioma = navigator.languages.map(l => l.toLowerCase().slice(0, 2)).map(l => l === "no" || l === "nn" ? "nb" : l).find(l => T[l]) || "en";
   const [titulo, texto, boton, ayuda, cortado, privacidad] = T[idioma];
@@ -85,16 +94,22 @@
   $("h").textContent = ayuda;
   $("p").textContent = privacidad;
   if (idioma !== "es") $("p").href = "/hilana/" + idioma + "/privacidad";
-  // Sólo lo que escribe la app: letras, cifras, guion y guion bajo.
-  const datos = location.hash.slice(1);
-  if (/^[\w-]{40,40000}$/.test(datos)) {
-    $("b").textContent = texto;
+  // Sólo lo que escribe la app: letras, cifras, guion, guion bajo y, en el enlace corto, punto, = y &.
+  const LETRAS = "[\\w.=&-]{3,40000}";
+  function pinta(datos) {
+    const vale = new RegExp("^" + LETRAS + "$").test(datos);
+    $("b").textContent = vale ? texto : cortado;
     $("abrir").textContent = boton;
     $("abrir").href = "hilana://d#" + datos;
-    $("abrir").hidden = false;
-  } else {
-    $("b").textContent = cortado;
+    $("abrir").hidden = !vale;
+    $("pegar").hidden = vale;
   }
+  pinta(location.hash.slice(1));
+  // Lo que se pega es el mensaje entero: se busca dentro el enlace y no se guarda nada.
+  $("pegar").addEventListener("input", e => {
+    const hallado = e.target.value.match(new RegExp("hilana/d/?#(" + LETRAS + ")"));
+    if (hallado) pinta(hallado[1]);
+  });
 </script>
 <script src="/hilana/origen.js"></script>
 </body>
