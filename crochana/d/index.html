@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crochana</title>
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Crochana">
+<meta property="og:image" content="https://dgmstudio41003.com/img/crochana.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/img/crochana.png">
+<!-- Un diseño mandado desde Crochana (WaKoSeVi/Costura#675). Va detrás de la almohadilla, que es la parte de una dirección que el
+     navegador no manda a nadie: aquí sólo se comprueba que ha llegado entero y se pasa a la app con crochana://. No se guarda ni sale
+     de esta página, tampoco lo que se pega en la caja.
+     El botón se pulsa a mano porque los navegadores no dejan abrir una app sin un toque.
+     Las dos últimas letras son de comprobación, las mismas cuentas que DesignLink.kt: si no cuadran, el enlace ha llegado cortado (con
+     un dibujo dentro es largo, y hay apps de mensajes que cortan los largos) y se ofrece pegar el mensaje entero.
+     Sin los botones de las tiendas mientras Crochana no esté publicada en ellas. -->
+<style>
+  :root { --bg: #F4F7F4; --card: #FFFFFF; --ink: #26302A; --soft: #4F5B53; --line: #DCE5DD; --deep: #4A6E53; --on: #FFFFFF; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #171C18; --card: #202722; --ink: #EDF3EE; --soft: #B4C2B7; --line: #35403A; --deep: #A9CDB1; --on: #17211A; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; padding: 24px 16px; display: flex; flex-direction: column; justify-content: center;
+         background: var(--bg); color: var(--ink); font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  main { width: 100%; max-width: 460px; margin: 0 auto; padding: 26px 24px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+  header { display: flex; align-items: center; gap: 12px; color: var(--deep); font-weight: 600; }
+  header img { width: 44px; height: 44px; border-radius: 11px; }
+  h1 { margin: 20px 0 8px; font: 600 28px/1.2 Georgia, "Times New Roman", serif; text-wrap: balance; }
+  p { margin: 0 0 20px; color: var(--soft); }
+  a.abrir { display: inline-block; padding: 13px 26px; border-radius: 99px; background: var(--deep); color: var(--on); font-weight: 600; text-decoration: none; }
+  textarea { display: block; width: 100%; min-height: 104px; padding: 12px; border: 1px solid var(--soft); border-radius: 12px; background: var(--bg); color: var(--ink); font: inherit; }
+  #ayuda { margin: 22px 0 0; padding-top: 16px; border-top: 1px solid var(--line); font-size: 15px; }
+  footer { max-width: 460px; width: 100%; margin: 16px auto 0; padding: 0 24px; font-size: 13px; }
+  footer a { color: var(--soft); }
+  :focus-visible { outline: 3px solid var(--deep); outline-offset: 3px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header><img src="/img/crochana.png" alt=""><span>Crochana</span></header>
+  <h1 id="titulo"></h1>
+  <p id="texto" role="status"></p>
+  <a class="abrir" id="abrir" hidden></a>
+  <textarea id="pegar" aria-labelledby="texto" autocapitalize="off" autocomplete="off" spellcheck="false" hidden></textarea>
+  <p id="ayuda"></p>
+</main>
+<footer><a href="/">DGMStudio41003</a> · <a href="/crochana/privacidad" id="privacidad"></a></footer>
+<script>
+  // título, texto, botón, ayuda, cortado, privacidad
+  const T = {
+    es: ["Algo para tejer a ganchillo", "Te lo mandan desde Crochana. Ábrelo en la app, pon tu muestra y tus medidas, y te calcula el patrón.", "Abrirlo en Crochana", "¿No pasa nada al pulsar? Hace falta tener Crochana instalada y al día. Después, vuelve a tocar el enlace del mensaje.", "A este enlace le falta un trozo: hay apps de mensajes que cortan los largos. Copia el mensaje entero y pégalo aquí.", "Privacidad"],
+    en: ["Something for you to crochet", "It was sent from Crochana. Open it in the app, enter your gauge and your measurements, and it works out the pattern.", "Open it in Crochana", "Nothing happens when you tap? You need Crochana installed and up to date. Then tap the link in the message again.", "Part of this link is missing: some messaging apps cut long ones. Copy the whole message and paste it here.", "Privacy"],
+    de: ["Etwas zum Häkeln für dich", "Es kommt aus Crochana. Öffne es in der App, trage deine Maschenprobe und deine Maße ein, und sie berechnet die Anleitung.", "In Crochana öffnen", "Passiert beim Tippen nichts? Crochana muss installiert und aktuell sein. Tippe danach noch einmal auf den Link in der Nachricht.", "Bei diesem Link fehlt ein Stück: Manche Nachrichten-Apps kürzen lange Links. Kopiere die ganze Nachricht und füge sie hier ein.", "Datenschutz"],
+    fr: ["De quoi crocheter", "On vous l’envoie depuis Crochana. Ouvrez-le dans l’application, indiquez votre échantillon et vos mesures, et elle calcule le patron.", "Ouvrir dans Crochana", "Rien ne se passe ? Il faut que Crochana soit installée et à jour. Touchez ensuite de nouveau le lien du message.", "Il manque un morceau à ce lien : certaines messageries coupent les liens longs. Copiez le message entier et collez-le ici.", "Confidentialité"],
+    it: ["Qualcosa da fare all’uncinetto", "Te lo mandano da Crochana. Aprilo nell’app, inserisci il tuo campione e le tue misure, e ti calcola lo schema.", "Aprilo in Crochana", "Non succede niente? Crochana deve essere installata e aggiornata. Poi tocca di nuovo il link del messaggio.", "A questo link manca un pezzo: alcune app di messaggi tagliano quelli lunghi. Copia tutto il messaggio e incollalo qui.", "Privacy"],
+    pt: ["Uma coisa para fazeres em croché", "Mandaram-ta a partir do Crochana. Abre-a na aplicação, põe a tua amostra e as tuas medidas, e ela calcula a receita.", "Abrir no Crochana", "Não acontece nada? É preciso ter o Crochana instalado e atualizado. Depois, toca outra vez na ligação da mensagem.", "Falta um bocado a esta ligação: há aplicações de mensagens que cortam as compridas. Copia a mensagem inteira e cola-a aqui.", "Privacidade"],
+    nl: ["Iets om te haken", "Het komt uit Crochana. Open het in de app, vul je proeflapje en je maten in, en die berekent het patroon.", "Openen in Crochana", "Gebeurt er niets als je tikt? Crochana moet geïnstalleerd en bijgewerkt zijn. Tik daarna opnieuw op de link in het bericht.", "Van deze link ontbreekt een stuk: sommige berichtenapps kappen lange links af. Kopieer het hele bericht en plak het hier.", "Privacy"],
+    da: ["Noget, du kan hækle", "Det er sendt fra Crochana. Åbn det i appen, skriv din hæklefasthed og dine mål, så beregner den opskriften.", "Åbn i Crochana", "Sker der ikke noget? Crochana skal være installeret og opdateret. Tryk derefter på linket i beskeden igen.", "Der mangler et stykke af linket: nogle beskedapps klipper lange links over. Kopiér hele beskeden, og sæt den ind her.", "Privatliv"],
+    nb: ["Noe du kan hekle", "Det er sendt fra Crochana. Åpne det i appen, skriv inn heklefastheten og målene dine, så regner den ut oppskriften.", "Åpne i Crochana", "Skjer det ingenting? Crochana må være installert og oppdatert. Trykk så på lenken i meldingen igjen.", "Det mangler en bit av lenken: noen meldingsapper kutter lange lenker. Kopier hele meldingen og lim den inn her.", "Personvern"],
+    sv: ["Något att virka", "Det är skickat från Crochana. Öppna det i appen, skriv in din virkfasthet och dina mått, så räknar den ut mönstret.", "Öppna i Crochana", "Händer ingenting? Crochana måste vara installerad och uppdaterad. Tryck sedan på länken i meddelandet igen.", "Det saknas en bit av länken: en del meddelandeappar klipper av långa länkar. Kopiera hela meddelandet och klistra in det här.", "Integritet"],
+    pl: ["Coś do zrobienia na szydełku", "Wysłano to z Crochany. Otwórz w aplikacji, wpisz swoją próbkę i swoje wymiary, a obliczy wzór.", "Otwórz w Crochanie", "Nic się nie dzieje? Crochana musi być zainstalowana i aktualna. Potem jeszcze raz dotknij linku w wiadomości.", "W tym linku brakuje fragmentu: niektóre komunikatory ucinają długie linki. Skopiuj całą wiadomość i wklej ją tutaj.", "Prywatność"],
+    el: ["Κάτι να πλέξεις με βελονάκι", "Σου το στέλνουν από το Crochana. Άνοιξέ το στην εφαρμογή, βάλε το δείγμα και τα μέτρα σου, και υπολογίζει το σχέδιο.", "Άνοιγμα στο Crochana", "Δεν γίνεται τίποτα; Το Crochana πρέπει να είναι εγκατεστημένο και ενημερωμένο. Μετά πάτησε ξανά τον σύνδεσμο του μηνύματος.", "Από αυτόν τον σύνδεσμο λείπει ένα κομμάτι: κάποιες εφαρμογές μηνυμάτων κόβουν τους μεγάλους. Αντίγραψε όλο το μήνυμα και επικόλλησέ το εδώ.", "Απόρρητο"],
+    ja: ["かぎ針編みの作品が届いています", "Crochana から送られたものです。アプリで開いて、自分のゲージと寸法を入力すると、編み図ができます。", "Crochana で開く", "タップしても何も起きないときは、Crochana をインストールするか最新版に更新してから、メッセージのリンクをもう一度タップしてください。", "このリンクは途中で切れています。長いリンクを短く切ってしまうメッセージアプリがあります。メッセージ全体をコピーして、ここに貼り付けてください。", "プライバシー"],
+    zh: ["给你的钩针作品", "这是从 Crochana 发来的。在应用里打开，填上你的编织密度和尺寸，就能算出图解。", "在 Crochana 里打开", "点了没有反应？请先安装 Crochana 并更新到最新版本，再点一次消息里的链接。", "这个链接缺了一段：有些聊天应用会截断长链接。请复制整条消息，粘贴到这里。", "隐私"]
+  };
+  const idioma = navigator.languages.map(l => l.toLowerCase().slice(0, 2)).map(l => l === "no" || l === "nn" ? "nb" : l).find(l => T[l]) || "en";
+  const [titulo, texto, boton, ayuda, cortado, privacidad] = T[idioma];
+  const $ = id => document.getElementById(id);
+  document.documentElement.lang = idioma === "zh" ? "zh-Hans" : idioma;
+  $("titulo").textContent = titulo;
+  $("abrir").textContent = boton;
+  $("ayuda").textContent = ayuda;
+  $("privacidad").textContent = privacidad;
+  if (idioma !== "es") $("privacidad").href = "/crochana/" + idioma + "/privacidad";
+
+  function entero(diseno) {
+    if (!/^[\w.&-]{4,40000}$/.test(diseno)) return false;
+    if (diseno[0] !== "1") return true; // De una versión más nueva: que lo diga la app.
+    let suma = 7;
+    for (const letra of diseno.slice(1, -2)) suma = (suma * 31 + letra.charCodeAt(0)) % 1296;
+    return suma.toString(36).padStart(2, "0") === diseno.slice(-2);
+  }
+  function pinta(diseno) {
+    const vale = entero(diseno);
+    $("texto").textContent = vale ? texto : cortado;
+    $("abrir").hidden = $("ayuda").hidden = !vale;
+    $("pegar").hidden = vale;
+    if (vale) $("abrir").href = "crochana://d#" + diseno;
+  }
+  const llega = () => pinta(location.hash.slice(1).replace(/%26/g, "&"));
+  addEventListener("hashchange", llega);
+  llega();
+  $("pegar").addEventListener("input", e => {
+    const enlace = e.target.value.match(/crochana\/d\/?#([\w.&-]+)/);
+    if (enlace && entero(enlace[1])) pinta(enlace[1]);
+  });
+</script>
+</body>
+</html>
